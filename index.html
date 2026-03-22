@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Karakter Oyunu</title>
+
+  <style>
+    body {
+      background-color: #111;
+      color: white;
+      font-family: Arial;
+      text-align: center;
+      padding: 30px;
+    }
+
+    h2 {
+      margin-top: 20px;
+    }
+
+    .btn {
+      background-color: black;
+      color: yellow;
+      padding: 15px;
+      margin: 10px;
+      border: 2px solid yellow;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 18px;
+    }
+
+    .btn:hover {
+      background-color: #222;
+    }
+
+    #gameArea {
+      margin-top: 20px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div id="gameArea"></div>
+
+  <script>
+    const characters = [
+      "Karamel",
+      "Huggy",
+      "Antonio",
+      "Doç",
+      "Zürafa",
+      "Köpük",
+      "Bilge Catnap (Karamel)"
+    ];
+
+    let pool = [...characters];
+    let selectedCharacter = null;
+
+    function startGame() {
+      document.getElementById("gameArea").innerHTML = `
+        <h2>Tahmin et. Hangisi daha Güçlü?</h2>
+        <div id="options"></div>
+      `;
+      showOptions();
+    }
+
+    function getRandomFromPool(exclude = []) {
+      let available = pool.filter(c => !exclude.includes(c));
+      if (available.length === 0) return null;
+      return available[Math.floor(Math.random() * available.length)];
+    }
+
+    function showOptions(excludeList = []) {
+      const optionsDiv = document.getElementById("options");
+
+      let char1 = getRandomFromPool(excludeList);
+      let char2 = getRandomFromPool([...excludeList, char1]);
+
+      if (!char1 || !char2) return;
+
+      optionsDiv.innerHTML = `
+        <button class="btn" onclick="choose('${char1}')">${char1}</button>
+        <button class="btn" onclick="choose('${char2}')">${char2}</button>
+      `;
+    }
+
+    function choose(character) {
+      if (!selectedCharacter) {
+        selectedCharacter = character;
+        pool = pool.filter(c => c !== character);
+      }
+
+      // Seçilmeyen karakteri pool'dan çıkar
+      let currentButtons = document.querySelectorAll("#options .btn");
+      currentButtons.forEach(btn => {
+        if (btn.innerText !== character) {
+          pool = pool.filter(c => c !== btn.innerText);
+        }
+      });
+
+      // Yeni seçenek ekle
+      if (pool.length > 0) {
+        addNewOption();
+      } else {
+        document.getElementById("options").innerHTML += "<p>Tüm karakterler seçildi!</p>";
+      }
+    }
+
+    function addNewOption() {
+      let optionsDiv = document.getElementById("options");
+
+      let existing = Array.from(optionsDiv.querySelectorAll("button")).map(b => b.innerText);
+
+      let newChar = getRandomFromPool(existing);
+      if (!newChar) return;
+
+      let btn = document.createElement("button");
+      btn.className = "btn";
+      btn.innerText = newChar;
+      btn.onclick = () => choose(newChar);
+
+      optionsDiv.appendChild(btn);
+    }
+
+    // Başlangıç butonu
+    document.getElementById("gameArea").innerHTML = `
+      <button class="btn" onclick="startGame()">Hadi bir oyun oynayalım!</button>
+    `;
+  </script>
+
+</body>
+</html>
